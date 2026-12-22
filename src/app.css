@@ -1,0 +1,67 @@
+body {
+  margin: 0;
+  background-color: #fafbf8;
+  color: #173d36;
+  font-family: Arial, sans-serif;
+}
+
+.App {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+
+/*book spines beside the name*/
+header::before {
+  content: "";
+  width: 6px;
+  height: 23px;
+  margin-right: 16px;
+  border-radius: 2px;
+  background: #173d36;
+  box-shadow: 8px 0 #298872, 16px 0 #e49c27;
+  transform: skew(-12deg);
+}
+
+.intro {
+  background-color: #124d42;
+  color: white;
+  padding: 48px 6%;
+  margin: 24px 0 36px;
+  border-radius: 12px;
+}
+
+h1 {
+  margin: 0;
+  font: bold clamp(2rem, 5vw, 2.8rem) Georgia, serif;
+}
+
+p {
+  margin: 10px 0 0;
+  line-height: 1.5;
+}
+
+.empty {
+  padding: 40px 16px;
+  text-align: center;
+  background-color: white;
+  border: 1px solid #d6e0db;
+  border-radius: 10px;
+}
+
+h3 {
+  margin: 0;
+}
+
+.empty p {
+  color: #536661;
+}
