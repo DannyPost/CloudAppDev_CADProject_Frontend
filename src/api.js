@@ -1,9 +1,15 @@
+//adapted from the module CRUD App
+//reference: CRUD App/crud-app/frontend/src/App.js
+//used axios requests, API base URL, useState and useEffect for fetching data
+
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 
-//adapted from the module CRUD App frontend, App.js 
+//adapted from the module CRUD App frontend App.js 
 const API_BASE = (process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
+//reusable function for API requests with bearer token authentication
+//handles expired sessions and backend validation errors
 export async function request(method, path, session, data) {
   try {
     const response = await axios({
@@ -31,7 +37,8 @@ export async function request(method, path, session, data) {
   }
 }
 
-//ignore a late response if the user has left the page or changed their search
+//custom hook for fetching data and reloading results
+//ignores late responses when the user changes page or search
 export function useData(path, session) {
   const [result, setResult] = useState({});
   const [version, setVersion] = useState(0);
@@ -57,6 +64,7 @@ export function useData(path, session) {
   };
 }
 
+//displays loading status or an error message with a retry option
 export function Loading({ result }) {
   if (result.error) {
     return (

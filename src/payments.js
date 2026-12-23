@@ -8,6 +8,7 @@
 //receipt functionality based on backend payments.py 
 //payment and receipt structures based on schemas.py 
 //cancellation and refund rules based on bookings.py 
+
 import { useState } from 'react';
 import { Loading, request, useData } from './api';
 import { price } from './courses';

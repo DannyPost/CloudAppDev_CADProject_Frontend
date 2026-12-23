@@ -1,7 +1,7 @@
 //student and tutor registration and login
 //adapted React state management from CRUD App frontend App.js lines 9-13
 //adapted form inputs from CRUD App frontend src/App.js lines 91-102
-//registration and login fields based on CourseReady backend app/schemas.py
+//registration and login fields based on CourseReady backend schemas.py
 //API endpoints based on CourseReady backend main.py
 
 import { useState } from 'react';

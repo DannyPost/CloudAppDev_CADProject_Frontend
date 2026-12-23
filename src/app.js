@@ -1,3 +1,7 @@
+//code adapted from the module CRUD App
+//reference: CRUD App/crud-app/frontend/src/App.js
+//used React state management, useEffect, async functions and JSX rendering
+
 import { useEffect, useRef, useState } from 'react';
 import { History, Admin } from './history';
 import { request, useData } from './api';
