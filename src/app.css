@@ -65,3 +65,414 @@ h3 {
 .empty p {
   color: #536661;
 }
+
+/*navigation and shared controls*/
+* {
+  box-sizing: border-box;
+}
+
+header {
+  margin-bottom: 28px;
+}
+
+header::before {
+  flex-shrink: 0;
+}
+
+nav, .bar, .actions, .facts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+nav {
+  margin-left: auto;
+}
+
+.bar {
+  justify-content: space-between;
+}
+
+.actions {
+  margin-top: 20px;
+}
+
+.pager {
+  justify-content: center;
+}
+
+h2, h4 {
+  margin: 0;
+}
+
+h1, h2, h3, p, li {
+  overflow-wrap: anywhere;
+}
+
+h3 {
+  font-size: 20px;
+}
+
+.bar h1, .bar h3 {
+  flex: 1 1 180px;
+}
+
+.workspace {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  background: #124d42;
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 11px 17px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0a362e;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid #2876bc;
+  outline-offset: 3px;
+}
+
+.outline {
+  background: white;
+  color: #124d42;
+  border-color: #9fbcb4;
+}
+
+.outline:hover {
+  background: #ebf4ef;
+}
+
+.link, .brand {
+  padding: 9px 0;
+  background: transparent;
+  color: #124d42;
+}
+
+.link:hover, .brand:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+
+.brand {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.remove {
+  color: #a0352c;
+}
+
+.danger, .danger:hover {
+  background: #a0352c;
+}
+
+/*course search and results*/
+.intro {
+  position: relative;
+  overflow: hidden;
+}
+
+.intro h1, .intro p, .search {
+  position: relative;
+  z-index: 1;
+}
+
+.intro::before {
+  content: "";
+  position: absolute;
+  top: -25%;
+  right: 19%;
+  height: 160%;
+  width: 40px;
+  background: #1c6153;
+  box-shadow: 54px 0 #297463, 108px 0 #b18b40;
+  transform: skew(-12deg);
+}
+
+.search {
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  max-width: 510px;
+  background: white;
+  border-radius: 10px;
+  margin-top: 26px;
+}
+
+.search input {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.search button {
+  background: #f2b34e;
+  color: #173d36;
+}
+
+.search button:hover {
+  background: #ffca73;
+}
+
+.catalogue, .columns, .fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.catalogue, .empty, .panel, .empty button {
+  margin-top: 18px;
+}
+
+.card, .panel {
+  padding: 24px;
+  border: 1px solid #d6e0db;
+  border-radius: 12px;
+  background: white;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card .bar {
+  width: 100%;
+}
+
+.card p, .detail p, .hint, small, .roster p {
+  color: #536661;
+}
+
+.card p, .detail p {
+  white-space: pre-line;
+}
+
+.card button {
+  margin-top: auto;
+}
+
+.price {
+  color: #116958;
+  font-size: 18px;
+}
+
+.facts {
+  color: #46655d;
+  font-size: 14px;
+  margin: 18px 0;
+}
+
+.facts span + span {
+  padding-left: 12px;
+  border-left: 1px solid #bfd2cc;
+}
+
+.availability {
+  border-block: 1px solid #d6e0db;
+  margin-bottom: 20px;
+  padding: 10px 0;
+}
+
+.detail p + button {
+  margin-top: 16px;
+}
+
+.panel h1 {
+  font-size: 32px;
+}
+
+/*account and course forms*/
+.auth {
+  max-width: 460px;
+  margin: 40px auto;
+}
+
+.auth .link {
+  margin: 12px auto 0;
+  display: block;
+}
+
+.auth form button {
+  width: 100%;
+  margin-top: 24px;
+}
+
+label {
+  display: block;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+input, textarea, select {
+  display: block;
+  width: 100%;
+  margin: 7px 0 0;
+  padding: 12px;
+  border: 1px solid #a4bbb5;
+  border-radius: 7px;
+  font-weight: normal;
+  font-size: 16px;
+  background: white;
+  color: #173d36;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+small {
+  display: block;
+  margin-top: 6px;
+}
+
+/*booking status and feedback*/
+.hint, .notice, .progress {
+  margin-bottom: 20px;
+}
+
+.notice, .badge {
+  background: #e0f3e8;
+  color: #135541;
+  padding: 12px 16px;
+  border-radius: 8px;
+}
+
+.notice.error, .confirm {
+  background: #fff1ed;
+  color: #893023;
+}
+
+.badge {
+  padding: 7px 12px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.waitlisted {
+  background: #fff1cd;
+  color: #755012;
+}
+
+.confirm, .roster {
+  margin-top: 14px;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.confirm p {
+  margin: 0;
+}
+
+.roster {
+  background: #f3f7f4;
+}
+
+.roster ol {
+  padding-left: 22px;
+  line-height: 1.7;
+}
+
+.panel .remove {
+  margin-top: 10px;
+}
+
+.actions .remove {
+  margin: 0;
+}
+
+/*responsive styling for smaller screens*/
+@media (max-width: 780px) {
+  .intro::before {
+    display: none;
+  }
+
+  .App {
+    padding: 16px;
+  }
+
+  .catalogue, .fields, .columns {
+    grid-template-columns: 1fr;
+  }
+
+  .fields {
+    gap: 0;
+  }
+
+  .intro {
+    padding: 32px 20px;
+    margin-bottom: 26px;
+  }
+
+  .card, .panel {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 650px) {
+  header {
+    flex-wrap: wrap;
+    gap: 5px 10px;
+    margin-bottom: 20px;
+  }
+
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  button {
+    padding: 10px 12px;
+  }
+
+  nav button {
+    font-size: 14px;
+    padding: 10px 8px;
+  }
+
+  .search {
+    gap: 3px;
+  }
+
+  .search input {
+    padding: 9px 6px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .bar h1, .bar h3 {
+    flex-basis: 145px;
+  }
+}
