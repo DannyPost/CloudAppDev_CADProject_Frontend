@@ -1,11 +1,11 @@
 //tutor dashboard and course management
 //adapted from CRUD App frontend App.js
-//React state management lines 9-13
-//retrieving data from backend lines 15-28
-//create update and delete operations lines 30-69
-//editing and cancelling operations lines 71-83
-//course form adapted from lines 89-111
-//displaying records with edit and delete buttons lines 113-131
+//React state management
+//retrieving data from backend
+//create update and delete operations
+//editing and cancelling operations
+//course form adapted from
+//displaying records with edit and delete buttons
 //course endpoints based on CourseReady backend main.py
 //course validation based on schemas.py
 //class list functionality based on bookings.py
@@ -66,14 +66,21 @@ function CourseForm({ course, save, close }) {
       </div>
 
       <div className="actions">
-        <button type="submit">{course.id ? 'Save changes' : 'Create course'}</button>
-        <button type="button" className="outline" onClick={close}>Cancel</button>
+        <button type="submit">
+          {course.id ? 'Save changes' : 'Create course'}
+        </button>
+
+        <button type="button" className="outline" onClick={close}>
+          Cancel
+        </button>
       </div>
     </form>
   );
 }
 
 function ClassList({ id, session }) {
+  //retrieve the number of students interested in the course
+  const interest = useData('/courses/' + id + '/interest', session);
   const roster = useData('/courses/' + id + '/bookings', session);
 
   if (!roster.data) return <Loading result={roster} />;
@@ -86,7 +93,11 @@ function ClassList({ id, session }) {
         <h4>{title} ({students.length})</h4>
 
         {students.length === 0 ? <p>No students</p> : (
-          <ol>{students.map(item => <li key={item.id}>{item.student_name}</li>)}</ol>
+          <ol>
+            {students.map(item => (
+              <li key={item.id}>{item.student_name}</li>
+            ))}
+          </ol>
         )}
       </div>
     );
@@ -99,7 +110,14 @@ function ClassList({ id, session }) {
         {group('waitlisted', 'Waiting list')}
       </div>
 
-      <button className="link" onClick={roster.reload}>
+      {interest.data ? (
+        <p>Registered interest · {interest.data.count}</p>
+      ) : <Loading result={interest} />}
+
+      <button className="link" onClick={() => {
+        roster.reload();
+        interest.reload();
+      }}>
         Refresh class list
       </button>
     </section>
@@ -152,20 +170,25 @@ export default function Tutor({ session, run, show }) {
     <section>
       <div className="bar">
         <h1>My courses</h1>
+
         <button onClick={() => edit({})}>Add course</button>
       </div>
 
-      <p className="hint">Manage your courses and check who has booked a place.</p>
+      <p className="hint">
+        Manage your courses and check who has booked a place.
+      </p>
 
       {!courses.data ? <Loading result={courses} /> : courses.data.length === 0 ? (
         <div className="empty">
           <h3>No courses created yet</h3>
+
           <p>Use Add course to publish your first class.</p>
         </div>
       ) : courses.data.map(course => (
         <article className="panel" key={course.id}>
           <div className="bar">
             <h3>{course.name}</h3>
+
             <strong className="price">{price(course.price)}</strong>
           </div>
 
@@ -175,7 +198,9 @@ export default function Tutor({ session, run, show }) {
             <button aria-expanded={rosterId === course.id} onClick={() => {
               setRosterId(rosterId === course.id ? null : course.id);
               setDeleting(null);
-            }}>{rosterId === course.id ? 'Hide class list' : 'Class list'}</button>
+            }}>
+              {rosterId === course.id ? 'Hide class list' : 'Class list'}
+            </button>
 
             <button className="outline" onClick={() => edit(course)}>
               Edit

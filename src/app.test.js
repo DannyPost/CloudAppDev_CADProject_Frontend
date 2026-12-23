@@ -34,10 +34,18 @@ beforeEach(() => {
   replies = {
     'GET /courses/': [course],
     'GET /courses/8': course,
-    'GET /courses/8/availability': { capacity: 1, confirmed: 0, available: 1, waitlisted: 0 },
+    'GET /courses/8/availability': {
+      capacity: 1,
+      confirmed: 0,
+      available: 1,
+      waitlisted: 0
+    },
     'POST /login': { access_token: 'test-token', expires_in: 3600 },
     'GET /users/me': { id: 2, name: 'Sam', role: 'student' },
     'GET /bookings/mine': [],
+    'GET /admin/summary': problem(403, 'Access denied'),
+    'GET /interests/mine': [],
+    'GET /courses/8/interest': { count: 0 },
     'GET /courses/mine': [course],
     'POST /logout': { message: 'Logged out' }
   };
@@ -343,4 +351,232 @@ test('if logout fails, private pages still close and the user is warned', async 
 
   expect(await screen.findByRole('alert')).toHaveTextContent('Signed out on this device');
   expect(screen.queryByText('My bookings')).not.toBeInTheDocument();
+});
+
+//sample booking record for payment and history tests
+const record = {
+  booking_id: 21,
+  course_id: 8,
+  course_name: course.name,
+  price_at_booking: '25.00',
+  status: 'confirmed',
+  payment_mode: 'both',
+  payment_status: 'unpaid'
+};
+
+//test registering and removing course interest
+test('a student can register interest and remove it from My bookings', async () => {
+  replies['POST /courses/8/interest'] = {};
+  replies['DELETE /courses/8/interest'] = {};
+
+  await login();
+
+  await screen.findByText('View details');
+  click('View details');
+
+  await screen.findByText('Register interest');
+
+  replies['GET /interests/mine'] = [
+    { course_id: 8, course_name: course.name }
+  ];
+
+  click('Register interest');
+
+  await screen.findByText('Interest registered.');
+
+  click('My bookings');
+
+  await screen.findByText('Remove interest');
+
+  replies['GET /interests/mine'] = [];
+
+  click('Remove interest');
+
+  await screen.findByText('No saved interests.');
+});
+
+//test simulated online payments and receipt downloads
+test('online simulation submits only the method and displays the protected receipt', async () => {
+  replies['GET /bookings/history'] = [record];
+  replies['POST /bookings/21/pay'] = {};
+
+  replies['GET /bookings/21/receipt'] = {
+    reference: 'CR-000021',
+    amount: '25.00',
+    simulated: true,
+    paid_at: 1700000000,
+    course_name: course.name,
+    payment_status: 'paid'
+  };
+
+  replies['GET /bookings/21/receipt.txt'] = 'Receipt #21';
+
+  await login();
+
+  click('History & payments');
+
+  await screen.findByText('Simulate online payment');
+
+  click('Simulate online payment');
+
+  expect(axios).not.toHaveBeenCalledWith(
+    expect.objectContaining({
+      url: expect.stringMatching(/\/pay$/)
+    })
+  );
+
+  replies['GET /bookings/history'] = [
+    { ...record, payment_status: 'paid', method: 'online' }
+  ];
+
+  click('Confirm simulation');
+
+  await screen.findByText('View receipt');
+
+  expect(axios).toHaveBeenCalledWith(expect.objectContaining({
+    method: 'POST',
+    url: expect.stringMatching(/\/bookings\/21\/pay$/),
+    data: { method: 'online' }
+  }));
+
+  click('View receipt');
+
+  const link = await screen.findByText('Download receipt');
+
+  expect(link).toHaveAttribute('download', 'CR-000021.txt');
+  expect(decodeURIComponent(link.href)).toContain('Receipt #21');
+  expect(link.href).not.toContain('test-token');
+});
+
+//test restrictions on online payments
+test('cash-only, waiting, cancelled and free places cannot be paid online', async () => {
+  replies['GET /bookings/history'] = [
+    { ...record, payment_mode: 'cash' },
+    { ...record, booking_id: 22, status: 'waitlisted' },
+    { ...record, booking_id: 23, status: 'cancelled' },
+    { ...record, booking_id: 24, payment_status: 'free', price_at_booking: '0' }
+  ];
+
+  await login();
+
+  click('History & payments');
+
+  await screen.findByText('Pay your tutor in person.');
+
+  expect(screen.queryByText('Simulate online payment')).toBeNull();
+  expect(screen.queryByText('Record cash')).toBeNull();
+  expect(screen.queryByText('Admin')).toBeNull();
+});
+
+//test cash refunds recorded by tutors
+test('tutors acknowledge returned cash for cancelled bookings', async () => {
+  replies['GET /tutor/bookings'] = [
+    {
+      ...record,
+      status: 'cancelled',
+      method: 'cash',
+      payment_status: 'refund_pending',
+      student_name: 'Sam'
+    }
+  ];
+
+  replies['POST /bookings/21/refund'] = {};
+
+  await login('tutor');
+
+  click('History & payments');
+
+  await screen.findByText('Record cash refund');
+
+  click('Record cash refund');
+
+  replies['GET /tutor/bookings'] = [];
+
+  click('I returned the cash');
+
+  await screen.findByText('Cash refund recorded.');
+});
+
+//test admin access and outstanding refunds
+test('the server authorises read-only reports and the refunds list', async () => {
+  replies['GET /admin/summary'] = {
+    pending_cash_refunds: 1
+  };
+
+  replies['GET /admin/refunds'] = [
+    { ...record, tutor_id: 3 }
+  ];
+
+  await login();
+
+  await screen.findByText('Admin');
+
+  click('Admin');
+
+  await screen.findByText(/Tutor #3/);
+
+  expect(screen.queryByText('Record cash refund')).toBeNull();
+});
+
+//test pagination of booking history
+test('history loads the next ten bookings only on request', async () => {
+  replies['GET /bookings/history'] = Array.from({ length: 11 }, (_, i) => ({
+    ...record,
+    booking_id: i + 1,
+    course_name: 'Course ' + (i + 1)
+  }));
+
+  await login();
+
+  click('History & payments');
+
+  await screen.findByText('Course 10');
+
+  expect(screen.queryByText('Course 11')).toBeNull();
+
+  replies['GET /bookings/history'] = replies['GET /bookings/history'].slice(10);
+
+  click('Next');
+
+  await screen.findByText('Course 11');
+
+  expect(axios).toHaveBeenCalledWith(expect.objectContaining({
+    url: expect.stringContaining('/bookings/history?skip=10&limit=11')
+  }));
+
+  expect(button('Next')).toBeDisabled();
+});
+
+//test handling of simultaneous payment attempts
+test('a concurrent payment refreshes history without recording cash twice', async () => {
+  replies['GET /tutor/bookings'] = [
+    { ...record, student_name: 'Sam' }
+  ];
+
+  replies['POST /bookings/21/pay'] = problem(409, 'Payment already recorded');
+
+  await login('tutor');
+
+  click('History & payments');
+
+  await screen.findByText('Record cash');
+
+  click('Record cash');
+
+  replies['GET /tutor/bookings'] = [
+    { ...record, payment_status: 'paid', method: 'online' }
+  ];
+
+  click('I received the cash');
+
+  await screen.findByText('Payment already recorded');
+
+  await screen.findByText('View receipt');
+
+  expect(screen.queryByText('Record cash')).toBeNull();
+
+  expect(axios).toHaveBeenCalledWith(expect.objectContaining({
+    method: 'POST',
+    data: { method: 'cash' }
+  }));
 });

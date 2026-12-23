@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 
-//adapted from the module CRUD App frontend, src/App.js lines 5-69
+//adapted from the module CRUD App frontend, App.js 
 const API_BASE = (process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 
 export async function request(method, path, session, data) {

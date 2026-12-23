@@ -1,0 +1,35 @@
+#continuous integration for CourseReady frontend
+#adapted from CAD_backend_app-with-rds
+#Week 13 CICD slides 7-8 ussed for information on this file
+#adapted for React frontend testing and building
+
+name: CourseReady frontend checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-26.04
+
+    steps:
+      - uses: actions/checkout@v7
+
+      #install frontend dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      #run automated frontend tests
+      - name: Run frontend tests
+        run: npm test -- --watchAll=false --runInBand
+
+      #create production build
+      - name: Build frontend
+        run: npm run build

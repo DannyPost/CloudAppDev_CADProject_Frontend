@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { request } from './api';
+import { History, Admin } from './history';
+import { request, useData } from './api';
 import Auth from './auth';
 import Courses, { CourseDetails } from './courses';
 import Student from './student';
@@ -102,6 +103,10 @@ function App() {
   }
 
   const role = session?.user.role;
+
+  //only the backend can grant access to the report
+  const report = useData(session ? '/admin/summary' : null, session);
+
   const shared = { session, run, show };
 
   return (
@@ -121,6 +126,16 @@ function App() {
               <button disabled={busy} onClick={() => show(role)}>
                 {role === 'tutor' ? 'My courses' : 'My bookings'}
               </button>
+
+              <button className="link" disabled={busy} onClick={() => show('history')}>
+                History &amp; payments
+              </button>
+
+              {report.data && (
+                <button disabled={busy} onClick={() => show('admin')}>
+                  Admin
+                </button>
+              )}
 
               <button disabled={busy} className="outline" onClick={() => run(logout)}>
                 Log out
@@ -143,7 +158,11 @@ function App() {
       <main>
         {message && <p className="notice" role="status">{message}</p>}
 
-        {error && <p ref={alert} tabIndex={-1} className="notice error" role="alert">{error}</p>}
+        {error && (
+          <p ref={alert} tabIndex={-1} className="notice error" role="alert">
+            {error}
+          </p>
+        )}
 
         {busy && <p className="progress" role="status">Please wait…</p>}
 
@@ -161,9 +180,21 @@ function App() {
             <CourseDetails id={courseId} {...shared} />
           )}
 
-          {page === 'student' && role === 'student' && <Student {...shared} />}
+          {page === 'student' && role === 'student' && (
+            <Student openCourse={openCourse} {...shared} />
+          )}
 
-          {page === 'tutor' && role === 'tutor' && <Tutor {...shared} />}
+          {page === 'tutor' && role === 'tutor' && (
+            <Tutor {...shared} />
+          )}
+
+          {page === 'history' && session && (
+            <History {...shared} />
+          )}
+
+          {page === 'admin' && session && report.data && (
+            <Admin session={session} />
+          )}
         </fieldset>
       </main>
     </div>

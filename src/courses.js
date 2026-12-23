@@ -1,8 +1,8 @@
 //course catalogue, search and booking functionality
 //adapted from CRUD App App.js
-//React state management and data retrieval lines 1-28
-//form inputs and event handling lines 89-102
-//conditional rendering and displaying lists lines 113-131
+//React state management and data retrieval 
+//form inputs and event handling 
+//conditional rendering and displaying lists 
 //course and booking endpoints based on CourseReady backend main.py
 //booking functionality based on bookings.py and schemas.py
 
@@ -123,6 +123,22 @@ export function CourseDetails({ id, session, show, run }) {
   const spaces = useData(path + '/availability');
   const student = session?.user.role === 'student';
   const bookings = useData(student ? '/bookings/mine' : null, session);
+
+  //check whether the student has registered interest
+  const interests = useData(student ? '/interests/mine' : null, session);
+  const saved = interests.data?.some(item => item.course_id === id);
+
+  //register or remove interest in a course
+  async function changeInterest() {
+    try {
+      await request(saved ? 'DELETE' : 'POST', path + '/interest', session);
+
+      show('details', saved ? 'Interest removed.' : 'Interest registered.');
+    } finally {
+      interests.reload();
+    }
+  }
+
   const current = bookings.data?.find(item => item.course_id === id);
   const waiting = spaces.data?.available === 0;
 
@@ -167,14 +183,28 @@ export function CourseDetails({ id, session, show, run }) {
       <>
         {waiting && <p>The course is full. If a place opens, the first person waiting gets it.</p>}
 
-        <button onClick={() => run(book)}>{waiting ? 'Join waiting list' : 'Book a place'}</button>
+        <button onClick={() => run(book)}>
+          {waiting ? 'Join waiting list' : 'Book a place'}
+        </button>
+
+        <p className="hint">
+          Registering interest saves the course without reserving a place.
+        </p>
+
+        {interests.data ? (
+          <button className="outline" onClick={() => run(changeInterest)}>
+            {saved ? 'Remove interest' : 'Register interest'}
+          </button>
+        ) : <Loading result={interests} />}
       </>
     );
   }
 
   return (
     <section>
-      <button className="link back" onClick={() => show('browse')}>← Back to courses</button>
+      <button className="link back" onClick={() => show('browse')}>
+        ← Back to courses
+      </button>
 
       {!course.data ? <Loading result={course} /> : (
         <article className="panel detail">

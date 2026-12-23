@@ -476,3 +476,42 @@ small {
     flex-basis: 145px;
   }
 }
+
+/*booking history and read-only reports*/
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 12px;
+}
+
+.totals div, .receipt {
+  padding: 18px;
+  border-radius: 12px;
+  background: #edf4ef;
+  overflow-wrap: anywhere;
+}
+
+.totals dd {
+  margin: 8px 0 0;
+  font-size: 1.7rem;
+  font-weight: bold;
+}
+
+.receipt {
+  margin-top: 12px;
+  border-left: 4px solid #d59c37;
+}
+
+.receipt a {
+  color: #155444;
+  font-weight: bold;
+}
+
+.badge.cancelled {
+  color: #80322e;
+  background: #fae9e5;
+}
+
+.badge::first-letter {
+  text-transform: uppercase;
+}
